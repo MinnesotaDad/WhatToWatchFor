@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Nature Explorer Bingo</title>
@@ -9,12 +10,15 @@
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--g9:#14532d;--g8:#166534;--g6:#16a34a;--g1:#dcfce7;--ink:#1e293b;--mut:#475569;--line:#cbd5e1;--bg:#f8fafc;--card:#fff}
-@media(prefers-color-scheme:dark){:root{--ink:#e2e8f0;--mut:#94a3b8;--line:#334155;--bg:#0f172a;--card:#1e293b}}
+@media(prefers-color-scheme:dark){:root{--ink:#e2e8f0;--mut:#94a3b8;--line:#334155;--bg:#0f172a;--card:#1e293b;--g1:#14532d}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Plus Jakarta Sans',system-ui,sans-serif}
 body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 header{background:linear-gradient(90deg,var(--g9),var(--g8));color:#fff;padding:10px 12px;position:sticky;top:0;z-index:5}
-header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.02em}
+header h1{margin:0;font-size:17px;font-weight:800;letter-spacing:.02em;text-transform:uppercase}
+#titleIn{display:block;width:100%;margin:0;padding:2px 0;font:800 17px 'Plus Jakarta Sans',system-ui,sans-serif;color:#fff;background:transparent;border:0;border-bottom:2px dashed rgba(255,255,255,.55);border-radius:0;outline:none}
+#titleIn::placeholder{color:rgba(255,255,255,.75)}
+#titleIn:focus{border-bottom-color:#fff}
 header p{margin:2px 0 6px;font-size:11px;color:#bbf7d0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bar{height:8px;background:rgba(255,255,255,.2);border-radius:4px;overflow:hidden}
 .bar i{display:block;height:100%;width:0;background:#86efac;transition:width .3s}
@@ -23,6 +27,8 @@ main{max-width:560px;margin:0 auto;padding:8px}
 #note{display:none;align-items:center;justify-content:space-between;gap:8px;background:var(--g1);color:var(--g9);border-radius:10px;padding:8px 12px;font-size:13px;margin-bottom:8px}
 #note button{background:none;border:0;font-size:18px;color:inherit;cursor:pointer}
 @media(min-width:768px){#note{display:flex}}
+@media(prefers-color-scheme:dark){#note{color:#bbf7d0}}
+#flash{display:none;background:#e0f2fe;color:#0c4a6e;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;margin-bottom:8px}
 #win{display:none;background:#fef3c7;color:#78350f;border:2px solid #f59e0b;border-radius:10px;padding:10px;text-align:center;font-weight:800;margin-bottom:8px}
 #grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;touch-action:manipulation}
 .cell{position:relative;aspect-ratio:1;border:1px solid var(--line);border-radius:10px;overflow:hidden;padding:0;background:var(--card);cursor:pointer;color:#fff;font:inherit}
@@ -32,43 +38,112 @@ main{max-width:560px;margin:0 auto;padding:8px}
 .chk{position:absolute;top:50%;left:50%;width:46%;aspect-ratio:1;transform:translate(-50%,-60%);background:#16a34a;border:3px solid #fff;border-radius:50%;z-index:2;display:none;place-items:center;box-shadow:0 1px 6px rgba(0,0,0,.4)}
 .chk svg{width:60%;height:60%}
 .cell.done .chk{display:grid}
-.cam{position:absolute;left:3px;top:3px;z-index:2;background:rgba(0,0,0,.65);border-radius:6px;font-size:10px;padding:1px 4px}
+.cam,.pen{position:absolute;top:3px;z-index:2;background:rgba(0,0,0,.65);border-radius:6px;font-size:10px;padding:1px 4px}
+.cam{left:3px}
+.pen{right:3px}
+.cell.empty{border:2px dashed var(--line);color:var(--mut);display:grid;place-items:center}
+.cell.empty .plus{font-size:28px;font-weight:600;line-height:1}
 .cell.line{outline:3px solid #f59e0b;outline-offset:-3px}
 .free{background:linear-gradient(135deg,var(--g9),var(--g8));display:grid;place-items:center;font-weight:800;font-size:12px;cursor:default}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px;align-items:center}
 .btn{flex:1 1 150px;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:700 14px inherit;font-family:inherit;padding:10px 14px;cursor:pointer}
 .btn.pri{background:var(--g6);border-color:var(--g6);color:#fff}
+.btn.warn{border-color:#f59e0b;color:#92400e}
+@media(prefers-color-scheme:dark){.btn.warn{color:#fcd34d}}
 .btn:disabled{opacity:.55;cursor:not-allowed}
+.copies{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;flex:0 0 auto}
+.copies input{width:56px;min-height:40px;text-align:center;font:700 14px inherit;font-family:inherit;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .fine{font-size:11px;color:var(--mut);text-align:center;margin:8px 0}
+body:not(.edit) .edit-only{display:none!important}
+body.edit .play-only{display:none!important}
+body.edit #ttl{display:none}
 #sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
 #sheet{background:var(--card);width:100%;max-width:520px;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 #sheet h2{margin:0 0 8px;font-size:18px}
-#sheet img{display:block;width:min(70vw,260px);aspect-ratio:1;object-fit:cover;border-radius:12px;margin:0 auto 12px;border:1px solid var(--line)}
-#sheet .btn{display:block;width:100%;margin-bottom:8px}
+#sheet > img{display:block;width:min(70vw,260px);aspect-ratio:1;object-fit:cover;border-radius:12px;margin:0 auto 12px;border:1px solid var(--line)}
+#sheet .btn{display:block;width:100%;margin-bottom:8px;flex:none}
 #sheet a.btn{text-align:center;text-decoration:none;line-height:24px}
+#sheet.pick{display:flex;flex-direction:column;height:88vh}
+#q{width:100%;padding:12px;font:inherit;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:6px}
+#plist{flex:1;overflow:auto;min-height:0;margin-bottom:8px}
+.sec{font-size:12px;font-weight:700;color:var(--mut);margin:10px 0 4px}
+.row{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:5px 2px;color:var(--ink);font:inherit;cursor:pointer}
+.row img{width:48px;height:48px;border-radius:8px;object-fit:cover;flex:none;background:var(--line)}
+.row .t{flex:1;font-weight:700;font-size:14px}
+.row .t small{display:block;font-weight:400;font-style:italic;color:var(--mut);font-size:12px}
+.tag{font-size:11px;font-weight:700;background:var(--g1);color:var(--g9);border-radius:6px;padding:2px 6px;flex:none}
+@media(prefers-color-scheme:dark){.tag{color:#bbf7d0}}
 #msg{text-align:center;padding:40px 16px}
+/* ---------- print: the card is rebuilt into #printArea, two per landscape Letter page ---------- */
+#printArea{display:none}
+@page{size:11in 8.5in;size:letter landscape;margin:.3in}
+@media print{
+  html,body{background:#fff!important;color:#000!important;padding:0!important}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block}
+  .psheet{display:grid;grid-template-columns:1fr 1fr;gap:.2in;height:7.5in;overflow:hidden;break-inside:avoid;page-break-inside:avoid}
+  .psheet~.psheet{break-before:page;page-break-before:always}
+  .pcard{border:1px dashed #94a3b8;padding:.12in .15in;height:100%;display:flex;flex-direction:column;overflow:hidden}
+  .phead{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;border-bottom:1px solid #cbd5e1;padding-bottom:4px;margin-bottom:6px}
+  .phead h2{margin:0;font-size:15px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#14532d}
+  .phead p{margin:0;font-size:10px;font-weight:600;color:#334155}
+  .phead .r{font-size:10px;color:#334155;text-align:right}
+  .pname{display:flex;gap:16px;font-size:10px;font-weight:600;margin-bottom:6px}
+  .pname div{display:flex;align-items:flex-end;gap:4px}
+  .pname i{flex:1;border-bottom:1px solid #64748b;min-width:.4in;height:12px}
+  .pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px;width:100%}
+  .pc{aspect-ratio:1;border:1px solid #cbd5e1;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:3px 2px;overflow:hidden;background:#fff}
+  .pc img{width:.54in;height:.54in;object-fit:cover;border-radius:4px;display:block}
+  .pc span{font-size:9px;font-weight:700;line-height:1.1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .pc.pfree{background:#166534!important;color:#fff;justify-content:center;font-weight:800;font-size:11px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pfoot{display:flex;justify-content:space-between;margin-top:6px;font-size:9px;color:#475569}
+  .psafe{margin:3px 0 0;font-size:9px;text-align:center;color:#475569}
+}
 </style>
 </head>
-<body>
+<body class="play">
 <header>
-  <h1>NATURE EXPLORER BINGO</h1>
+  <h1 id="ttl"></h1>
+  <input id="titleIn" class="edit-only" maxlength="40" aria-label="Card title (tap to rename)">
   <p id="where"></p>
   <div class="bar"><i id="barFill"></i></div>
-  <div id="count">0 of 24 found</div>
+  <div id="count"></div>
 </header>
 <main>
   <div id="note"><span>Best on a phone or tablet, so you can take photos right in the field.</span><button aria-label="Dismiss" onclick="this.parentNode.remove()">&times;</button></div>
+  <div id="flash" role="status"></div>
   <div id="win">BINGO! You completed a line!</div>
   <div id="grid" role="grid"></div>
-  <div class="actions">
+
+  <p class="fine edit-only">Tap a square to choose its species, then press Play when all 24 squares are filled. Playing locks the card.</p>
+  <div class="actions edit-only">
+    <button class="btn" id="fillBtn">Auto fill empty squares</button>
+    <button class="btn" id="wipeBtn">Clear card</button>
+  </div>
+  <div class="actions edit-only">
+    <button class="btn pri" id="playBtn">Play</button>
+  </div>
+
+  <div class="actions play-only">
     <button class="btn" id="saveBtn">Save original photos</button>
     <button class="btn" id="inatBtn" disabled title="Coming soon">Submit to iNaturalist (coming soon)</button>
   </div>
-  <p class="fine">Tap a square when you find it. Photos stay on this device and are never uploaded unless you submit them. Tip: use "Add to Home Screen" to open this like an app.</p>
+
+  <div class="actions">
+    <button class="btn" id="printBtn">Print</button>
+    <label class="copies">Copies <input type="number" id="copies" min="1" max="32" value="2" inputmode="numeric"></label>
+    <button class="btn" id="shareBtn">Copy share link</button>
+  </div>
+  <div class="actions play-only">
+    <button class="btn warn" id="editBtn">Edit card</button>
+  </div>
+
+  <p class="fine play-only">Tap a square when you find it. Photos stay on this device and are never uploaded unless you submit them. Tip: use "Add to Home Screen" to open this like an app.</p>
   <p class="fine">Look, don't touch or taste. Some plants and mushrooms are poisonous.</p>
-  <p class="fine"><button class="btn" id="clearBtn" style="flex:none;min-height:36px;font-size:12px">Clear this card</button></p>
+  <p class="fine play-only"><button class="btn" id="clearBtn" style="flex:none;min-height:36px;font-size:12px">Clear this card</button></p>
 </main>
 <div id="sheetBg"><div id="sheet"></div></div>
+<div id="printArea" aria-hidden="true"></div>
 <input type="file" id="fCam" accept="image/*" capture="environment" hidden>
 <input type="file" id="fPick" accept="image/*" hidden>
 <script>
@@ -76,45 +151,86 @@ const INAT_CLIENT_ID = '';  // paste your registered iNaturalist client ID here 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>';
-let data, cardId, db = null, rec = { sq: {}, refs: {} }, cur = null;
+const DEFAULT_TITLE = 'Nature Explorer Bingo';
+let cardId, db = null, rec = null, cur = null, pickC = null;
+
+/* Same rules as the search on index.html (keep these in sync with CONFIG / isExcluded / usablePhoto there) */
+const OPEN_PHOTOS_ONLY = false, OPEN_LICENSES = ['cc0', 'cc-by', 'cc-by-sa'], HUMAN_TAXON_ID = 43584;
+const usable = t => { const p = t.default_photo; if (!p || !p.square_url) return null; if (!OPEN_PHOTOS_ONLY) return p.square_url; return OPEN_LICENSES.includes(String(p.license_code || '').toLowerCase()) ? p.square_url : null; };
+const excluded = t => { const c = (t.preferred_common_name || '').toLowerCase(); return t.id === HUMAN_TAXON_ID || t.name === 'Homo sapiens' || c === 'human' || /\bdomestic/.test(c); };
 
 /* ---------- storage (IndexedDB; falls back to memory) ---------- */
 const openDb = () => new Promise((res, rej) => { const r = indexedDB.open('wtwf-bingo', 1); r.onupgradeneeded = () => r.result.createObjectStore('cards'); r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
 const dbGet = k => new Promise(res => { if (!db) return res(); try { const q = db.transaction('cards').objectStore('cards').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(); } catch (e) { res(); } });
 const save = () => new Promise(res => { if (!db) return res(false); try { const t = db.transaction('cards', 'readwrite'); t.objectStore('cards').put(rec, cardId); t.oncomplete = () => res(true); t.onerror = () => res(false); } catch (e) { res(false); } });
 
-/* ---------- card ---------- */
-function decode() {
-  try { const h = location.hash.replace(/^#c=/, '').replace(/-/g, '+').replace(/_/g, '/'); const d = JSON.parse(decodeURIComponent(escape(atob(h)))); return d && d.s && d.s.length >= 24 ? d : null; } catch (e) { return null; }
-}
-const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'c' + (h >>> 0).toString(36); };
-const speciesAt = c => data.s[c < 12 ? c : c - 1];            // cell 12 is FREE
-const refImg = (c, sp) => rec.refs[sp[0]] || sp[2];
+/* ---------- card model ---------- */
+/* rec = { mode:'edit'|'play', title, loc, pool:[[id,name,img]], slots:[25 x [id,name,img]|null], sq:{cell:{...}}, refs:{} } */
+const blankSlots = () => Array(25).fill(null);
+const trim = s => [s[0], s[1], s[2]];
+function layout(list) { const out = blankSlots(); let k = 0; for (let c = 0; c < 25; c++) { if (c === 12) continue; out[c] = list[k] ? trim(list[k]) : null; k++; } return out; }
+const slot = c => rec.slots[c];
+const refImg = sp => rec.refs[sp[0]] || sp[2];
 const done = c => c === 12 || !!rec.sq[c];
+const filledCount = () => rec.slots.filter(Boolean).length;
+const full = () => filledCount() === 24;
 const LINES = (() => { const L = []; for (let i = 0; i < 5; i++) { L.push([0,1,2,3,4].map(j => i*5+j), [0,1,2,3,4].map(j => j*5+i)); } L.push([0,6,12,18,24], [4,8,12,16,20]); return L; })();
+const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return 'c' + (h >>> 0).toString(36); };
+const b64 = o => btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+function decodeC(v) {
+  try { const h = v.replace(/-/g, '+').replace(/_/g, '/'); const d = JSON.parse(decodeURIComponent(escape(atob(h)))); return d && d.s && d.s.length >= 24 ? d : null; } catch (e) { return null; }
+}
+let ft;
+const flash = m => { const f = $('flash'); f.textContent = m; f.style.display = 'block'; clearTimeout(ft); ft = setTimeout(() => f.style.display = 'none', 5000); };
 
+/* ---------- render ---------- */
+let noDb = false;
 function render() {
+  const edit = rec.mode === 'edit';
+  document.body.className = edit ? 'edit' : 'play';
+  const title = rec.title || DEFAULT_TITLE;
+  $('ttl').textContent = title;
+  $('titleIn').placeholder = DEFAULT_TITLE;
+  if (document.activeElement !== $('titleIn')) $('titleIn').value = rec.title || '';
+  document.title = title;
+  $('where').textContent = (rec.loc || '') + (noDb ? ' (progress will not be saved in this browser mode)' : '');
+
   let h = '', found = 0;
-  const win = LINES.filter(l => l.every(done)), inLine = new Set(win.flat());
+  const filled = filledCount();
+  const win = edit ? [] : LINES.filter(l => l.every(done)), inLine = new Set(win.flat());
   for (let c = 0; c < 25; c++) {
     if (c === 12) { h += `<div class="cell free ${inLine.has(c) ? 'line' : ''}">FREE</div>`; continue; }
-    const sp = speciesAt(c), s = rec.sq[c];
+    const sp = slot(c);
+    if (!sp) { h += `<button class="cell empty" ${edit ? `data-c="${c}"` : 'disabled'} aria-label="Empty square. Choose a species"><span class="plus">+</span></button>`; continue; }
+    if (edit) {
+      h += `<button class="cell" data-c="${c}" aria-label="${esc(sp[1])}. Change species"><img src="${esc(sp[2])}" alt="" loading="lazy"><span class="pen">&#9998;</span><span class="nm">${esc(sp[1])}</span></button>`;
+      continue;
+    }
+    const s = rec.sq[c];
     if (s) found++;
-    const img = s && s.thumb ? s.thumb : refImg(c, sp);
+    const img = s && s.thumb ? s.thumb : refImg(sp);
     h += `<button class="cell ${s ? 'done' : ''} ${inLine.has(c) ? 'line' : ''}" data-c="${c}" aria-label="${esc(sp[1])}${s ? ', found' : ''}"><img src="${esc(img)}" alt="" loading="lazy"><span class="chk">${CHECK}</span>${s && s.type === 'camera' ? '<span class="cam">&#128247;</span>' : ''}<span class="nm">${esc(sp[1])}</span></button>`;
   }
   $('grid').innerHTML = h;
-  $('count').textContent = `${found} of 24 found`;
-  $('barFill').style.width = (found / 24 * 100) + '%';
+  if (edit) {
+    $('count').textContent = `${filled} of 24 squares filled`;
+    $('barFill').style.width = (filled / 24 * 100) + '%';
+  } else {
+    $('count').textContent = `${found} of 24 found`;
+    $('barFill').style.width = (found / 24 * 100) + '%';
+  }
   $('win').style.display = win.length ? 'block' : 'none';
   $('win').textContent = win.length > 1 ? `BINGO! ${win.length} lines completed!` : 'BINGO! You completed a line!';
+  ['playBtn', 'printBtn', 'shareBtn'].forEach(id => $(id).disabled = !full());
 }
 
-/* ---------- tap sheet ---------- */
+/* ---------- play sheet (tap a square in play mode) ---------- */
 function openSheet(c) {
   cur = c;
-  const sp = speciesAt(c), s = rec.sq[c];
-  const img = s && s.thumb ? s.thumb : refImg(c, sp);
+  const sp = slot(c), s = rec.sq[c];
+  const img = s && s.thumb ? s.thumb : refImg(sp);
+  $('sheet').className = '';
   $('sheet').innerHTML = `<h2>${esc(sp[1])}</h2><img src="${esc(img)}" alt="">
     <p class="fine" style="margin-top:0">${s ? (s.type === 'camera' ? 'Marked found with your own camera.' : 'Photo saved. You can replace it.') : 'Found it? Add a photo or mark it found.'}</p>
     <button class="btn pri" id="bTake">&#128247; ${s ? 'Retake photo' : 'Take a photo'}</button>
@@ -130,11 +246,168 @@ function openSheet(c) {
   if (s) $('bClear').onclick = async () => { delete rec.sq[c]; await save(); closeSheet(); render(); };
   $('bClose').onclick = closeSheet;
 }
-const closeSheet = () => { $('sheetBg').style.display = 'none'; cur = null; };
+function closeSheet() {
+  $('sheetBg').style.display = 'none'; cur = null; pickC = null;
+  clearTimeout(pickTimer); if (pickCtl) pickCtl.abort();
+}
 $('sheetBg').addEventListener('click', e => { if (e.target === $('sheetBg')) closeSheet(); });
-$('grid').addEventListener('click', e => { const b = e.target.closest('.cell[data-c]'); if (b) openSheet(+b.dataset.c); });
+$('grid').addEventListener('click', e => {
+  const b = e.target.closest('.cell[data-c]'); if (!b) return;
+  rec.mode === 'edit' ? openPicker(+b.dataset.c) : openSheet(+b.dataset.c);
+});
 
-/* ---------- photos ---------- */
+/* ---------- species picker (edit mode) ---------- */
+let pickTimer = null, pickCtl = null, remote = [], remoteState = 'idle', rows = [];
+async function inatSearch(q, signal) {
+  const r = await fetch('https://api.inaturalist.org/v1/taxa/autocomplete?q=' + encodeURIComponent(q) + '&rank=species&is_active=true&per_page=20&locale=en', { signal });
+  if (!r.ok) throw new Error('status ' + r.status);
+  const j = await r.json();
+  return (j.results || []).filter(t => t.rank === 'species' && !excluded(t)).map(t => { const img = usable(t); return img ? [t.id, t.preferred_common_name || t.name, img, t.name] : null; }).filter(Boolean);
+}
+function openPicker(c) {
+  pickC = c; remote = []; remoteState = 'idle';
+  const cs = slot(c);
+  $('sheet').className = 'pick';
+  $('sheet').innerHTML = `<h2>Choose a species</h2>
+    <input id="q" type="search" placeholder="Search your results or all of iNaturalist" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search species">
+    <div id="plist"></div>
+    ${cs ? '<button class="btn" id="bRemove">Remove from this square</button>' : ''}
+    <button class="btn" id="bClose">Close</button>`;
+  $('sheetBg').style.display = 'flex';
+  $('q').addEventListener('input', onQ);
+  $('plist').addEventListener('click', e => { const b = e.target.closest('.row'); if (b) choose(rows[+b.dataset.i]); });
+  if (cs) $('bRemove').onclick = async () => { rec.slots[c] = null; await save(); closeSheet(); render(); };
+  $('bClose').onclick = closeSheet;
+  drawPick();
+}
+function drawPick() {
+  const list = $('plist'); if (!list) return;
+  const q = $('q').value.trim().toLowerCase();
+  const mine = slot(pickC) ? String(slot(pickC)[0]) : null;
+  const used = new Set(rec.slots.map((s, i) => s && i !== pickC ? String(s[0]) : null).filter(Boolean));
+  const local = rec.pool.filter(s => !q || s[1].toLowerCase().includes(q));
+  const localIds = new Set(local.map(s => String(s[0])));
+  const rem = remote.filter(s => !localIds.has(String(s[0])));
+  rows = [];
+  const row = (s, sci) => {
+    rows.push(s); const id = String(s[0]);
+    const tag = id === mine ? '<span class="tag">This square</span>' : used.has(id) ? '<span class="tag">On card</span>' : '';
+    return `<button class="row" data-i="${rows.length - 1}"><img src="${esc(s[2])}" alt="" loading="lazy"><span class="t">${esc(s[1])}${sci ? `<small>${esc(sci)}</small>` : ''}</span>${tag}</button>`;
+  };
+  let h = '';
+  if (rec.pool.length) {
+    h += `<div class="sec">From your search${q ? ' (matching your text)' : ''}</div>`;
+    h += local.length ? local.map(s => row(s)).join('') : '<p class="fine">No matches in your search results.</p>';
+  }
+  if (q.length >= 2) {
+    h += '<div class="sec">More from iNaturalist</div>';
+    if (remoteState === 'loading') h += '<p class="fine">Searching iNaturalist...</p>';
+    else if (remoteState === 'error') h += '<p class="fine">Could not reach iNaturalist. Check your connection and try again.</p>';
+    else h += rem.length ? rem.map(s => row(s, s[3])).join('') : '<p class="fine">No other species found with photos.</p>';
+  } else {
+    h += `<p class="fine">${rec.pool.length ? 'Type at least 2 letters to also search all of iNaturalist.' : 'No search results were passed to this card. Type at least 2 letters to search iNaturalist.'}</p>`;
+  }
+  const top = list.scrollTop;
+  list.innerHTML = h;
+  list.scrollTop = top;
+}
+function onQ() {
+  clearTimeout(pickTimer); if (pickCtl) pickCtl.abort();
+  const q = $('q').value.trim();
+  remote = []; remoteState = q.length >= 2 ? 'loading' : 'idle';
+  drawPick();
+  if (q.length < 2) return;
+  pickTimer = setTimeout(async () => {
+    pickCtl = new AbortController();
+    try { remote = await inatSearch(q, pickCtl.signal); remoteState = 'done'; }
+    catch (e) { if (e.name === 'AbortError') return; remote = []; remoteState = 'error'; }
+    drawPick();
+  }, 350);
+}
+async function choose(sp) {
+  const c = pickC; if (c == null || !sp) return;
+  const dup = rec.slots.some((s, i) => s && i !== c && String(s[0]) === String(sp[0]));
+  if (dup && !confirm(`"${sp[1]}" is already on this card. Add it again?`)) return;
+  rec.slots[c] = trim(sp);
+  await save(); closeSheet(); render();
+}
+
+/* ---------- edit-mode buttons ---------- */
+$('titleIn').addEventListener('input', e => {
+  rec.title = e.target.value.trim() ? e.target.value : '';
+  $('ttl').textContent = rec.title || DEFAULT_TITLE; document.title = rec.title || DEFAULT_TITLE;
+  clearTimeout($('titleIn')._t); $('titleIn')._t = setTimeout(save, 500);
+});
+$('fillBtn').onclick = async () => {
+  const empties = []; for (let c = 0; c < 25; c++) if (c !== 12 && !slot(c)) empties.push(c);
+  if (!empties.length) { flash('Every square is already filled.'); return; }
+  const used = new Set(rec.slots.filter(Boolean).map(s => String(s[0])));
+  const avail = shuffle(rec.pool.filter(s => !used.has(String(s[0]))));
+  if (!avail.length) { flash('There are no unused species left from your search. Tap a square to search iNaturalist for more.'); return; }
+  let n = 0;
+  for (const c of empties) { if (!avail.length) break; rec.slots[c] = trim(avail.pop()); n++; }
+  await save(); render();
+  if (n < empties.length) flash(`Filled ${n} squares. Your search had no more unused species, so ${empties.length - n} are still empty. Tap one to search iNaturalist.`);
+};
+$('wipeBtn').onclick = async () => {
+  if (!filledCount()) return;
+  if (!confirm('Clear all 24 squares on this card?')) return;
+  rec.slots = blankSlots(); await save(); render();
+};
+$('playBtn').onclick = async () => {
+  if (!full()) { flash('Fill all 24 squares first.'); return; }
+  rec.mode = 'play'; rec.sq = {}; await save(); render(); window.scrollTo(0, 0);
+  cacheRefs();
+};
+$('editBtn').onclick = async () => {
+  if (!confirm('Editing this card will erase ALL progress and photos on it. This cannot be undone. Edit anyway?')) return;
+  rec.sq = {}; rec.mode = 'edit'; await save(); render(); window.scrollTo(0, 0);
+};
+
+/* ---------- share ---------- */
+function shareUrl() {
+  const list = []; for (let c = 0; c < 25; c++) if (c !== 12) list.push(slot(c));
+  const payload = { n: rec.loc || '', s: list }; if (rec.title) payload.t = rec.title;
+  return location.href.split('#')[0] + '#c=' + b64(payload);
+}
+$('shareBtn').onclick = async () => {
+  if (!full()) { flash('Fill all 24 squares before sharing.'); return; }
+  const url = shareUrl();
+  try { await navigator.clipboard.writeText(url); flash('Link copied. Anyone who opens it gets their own playable copy of this card.'); }
+  catch (e) { prompt('Copy this link. Anyone who opens it gets their own playable copy of this card:', url); }
+};
+
+/* ---------- print ---------- */
+const imagesReady = root => Promise.race([
+  Promise.all([...root.querySelectorAll('img')].map(im => im.complete ? 1 : new Promise(r => { im.onload = im.onerror = r; }))),
+  new Promise(r => setTimeout(r, 4000))
+]);
+$('printBtn').onclick = async () => {
+  if (!full()) { flash('Fill all 24 squares before printing.'); return; }
+  const n = Math.max(1, Math.min(32, parseInt($('copies').value, 10) || 2));
+  const title = esc(rec.title || DEFAULT_TITLE), where = esc(rec.loc || '');
+  let cells = '';
+  for (let c = 0; c < 25; c++) {
+    if (c === 12) { cells += '<div class="pc pfree">FREE</div>'; continue; }
+    const sp = slot(c);
+    cells += `<div class="pc"><img src="${esc(refImg(sp))}" alt=""><span>${esc(sp[1])}</span></div>`;
+  }
+  let html = '';
+  for (let k = 1; k <= n; k++) {
+    if (k % 2 === 1) html += '<div class="psheet">';
+    html += `<div class="pcard"><div class="phead"><div><h2>${title}</h2><p>${where}${where ? ' &bull; ' : ''}Student Card #${k}</p></div><div class="r">Find &amp; Check 5 in a Row!</div></div>
+      <div class="pname"><div>Name: <i></i></div><div style="flex:0 0 1.4in">Date: <i></i></div></div>
+      <div class="pgrid">${cells}</div>
+      <div class="pfoot"><span>iNaturalist Classroom Bio-Data Tool</span><span>Center square is free</span></div>
+      <p class="psafe">Look, don't touch or taste. Some plants and mushrooms are poisonous.</p></div>`;
+    if (k % 2 === 0 || k === n) html += '</div>';
+  }
+  $('printArea').innerHTML = html;
+  await imagesReady($('printArea'));
+  window.print();
+};
+
+/* ---------- photos (play mode) ---------- */
 function thumbOf(file) {
   return new Promise((res, rej) => {
     const u = URL.createObjectURL(file), im = new Image();
@@ -162,34 +435,24 @@ async function handleFile(f) {
 }
 ['fCam', 'fPick'].forEach(id => $(id).addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; handleFile(f); }));
 
-/* ---------- buttons ---------- */
 $('saveBtn').onclick = async () => {
   const items = Object.entries(rec.sq).filter(([, s]) => s.orig);
   if (!items.length) { alert('No photos to save yet.'); return; }
   for (const [c, s] of items) {
     const a = document.createElement('a'), ext = (s.orig.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
-    a.href = URL.createObjectURL(s.orig); a.download = speciesAt(+c)[1].replace(/[^a-z0-9]+/gi, '-') + '.' + ext;
+    a.href = URL.createObjectURL(s.orig); a.download = slot(+c)[1].replace(/[^a-z0-9]+/gi, '-') + '.' + ext;
     document.body.appendChild(a); a.click(); a.remove();
     await new Promise(r => setTimeout(r, 600));
   }
 };
 $('clearBtn').onclick = async () => { if (confirm('Clear all photos and progress on this card?')) { rec.sq = {}; await save(); render(); } };
 
-/* ---------- start ---------- */
-(async function init() {
-  data = decode();
-  if (!data) { document.querySelector('main').innerHTML = '<div id="msg"><h2>No bingo card found</h2><p>Go back to <a href="https://minnesotadad.github.io/WhatToWatchFor/">What to Watch For</a>, run a search, and tap "Play Bingo on Your Phone."</p></div>'; return; }
-  cardId = hash(location.hash);
-  $('where').textContent = data.n || '';
-  try { db = await openDb(); } catch (e) { db = null; }
-  const saved = await dbGet(cardId); if (saved) rec = Object.assign({ sq: {}, refs: {} }, saved);
-  if (!db) $('where').textContent += ' (progress will not be saved in this browser mode)';
-  render();
-  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
-  // Best effort: keep reference photos on the device so the card still shows with no signal
+/* Best effort: keep reference photos on the device so the card still shows with no signal */
+async function cacheRefs() {
   let changed = false;
-  for (const sp of data.s) {
-    if (rec.refs[sp[0]]) continue;
+  for (const sp of rec.slots) {
+    if (rec.mode !== 'play') break;
+    if (!sp || rec.refs[sp[0]]) continue;
     try {
       const b = await (await fetch(sp[2])).blob();
       rec.refs[sp[0]] = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(b); });
@@ -197,6 +460,33 @@ $('clearBtn').onclick = async () => { if (confirm('Clear all photos and progress
     } catch (e) { break; }  // blocked by CORS or offline: keep using the web URLs
   }
   if (changed) { await save(); render(); }
+}
+
+/* ---------- start ---------- */
+(async function init() {
+  const m = location.hash.match(/^#([ck])=(.*)$/);
+  const fail = () => { document.querySelector('main').innerHTML = '<div id="msg"><h2>No bingo card found</h2><p>Go back to <a href="https://minnesotadad.github.io/WhatToWatchFor/">What to Watch For</a>, run a search, and tap "Play Bingo on Your Phone" or "Custom Bingo Card."</p></div>'; $('ttl').textContent = DEFAULT_TITLE; };
+  if (!m) return fail();
+  let d = null, id = '';
+  if (m[1] === 'c') { d = decodeC(m[2]); if (!d) return fail(); cardId = hash(location.hash); }
+  else { id = m[2].replace(/[^a-z0-9]/gi, ''); if (!id) return fail(); cardId = 'k' + id; }
+  try { db = await openDb(); } catch (e) { db = null; }
+  noDb = !db;
+  const saved = await dbGet(cardId);
+  rec = Object.assign({ sq: {}, refs: {} }, saved || {});
+  if (!rec.slots) {                                       // first time this card is opened (or a card saved by the older version)
+    if (d) { rec.slots = layout(d.s); rec.mode = 'play'; rec.pool = d.s.map(trim); rec.title = d.t || ''; rec.loc = d.n || ''; }
+    else {
+      let st = null; try { st = JSON.parse(localStorage.getItem('wtwf-custom-' + id)); } catch (e) {}
+      rec.slots = blankSlots(); rec.mode = 'edit'; rec.title = '';
+      rec.pool = st && Array.isArray(st.s) ? st.s.map(trim) : []; rec.loc = st && st.n ? st.n : '';
+    }
+    await save();
+  }
+  rec.pool = rec.pool || [];
+  render();
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+  if (rec.mode === 'play') cacheRefs();
 })();
 </script>
 </body>
